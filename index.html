@@ -3,88 +3,329 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#234a3c">
+  <meta name="theme-color" content="#16352a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Kozel">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
-  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="./icon-152.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
   <title>Kozel (jablonecká varianta)</title>
   <style>
-    :root{color-scheme:dark}
+    :root{
+      color-scheme:dark;
+      --felt:#1d4336;
+      --felt-dark:#102820;
+      --panel:rgba(12,29,23,.82);
+      --panel-border:rgba(240,201,74,.24);
+      --gold:#f0c94a;
+      --gold-soft:rgba(240,201,74,.16);
+      --cream:#f8f3e4;
+      --muted:#c8d3cb;
+      --card:#fdf7e3;
+      --card-border:#8b6f35;
+    }
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     body{
-      margin:0;min-height:100vh;min-height:100dvh;
-      background:#234a3c;color:#f6f1e1;
-      font:16px/1.4 Georgia,serif;text-align:center;
-      padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);
-      user-select:none;
+      margin:0;
+      min-height:100vh;min-height:100dvh;
+      background:
+        radial-gradient(circle at 50% 22%, rgba(63,128,103,.32), transparent 58%),
+        radial-gradient(circle at 50% 100%, rgba(5,15,11,.72), transparent 65%),
+        linear-gradient(180deg, var(--felt), var(--felt-dark));
+      color:var(--cream);
+      font:16px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif;
+      padding:calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 24px);
     }
-    main{max-width:640px;margin:auto;padding-bottom:16px}
-    h1{margin:10px 0;font-size:28px}
-    .row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-    .p{border:2px solid transparent;border-radius:8px;padding:4px 10px;background:#1a382d}
-    .p.on{border-color:#f0c94a}
-    .card{width:64px;height:94px;border-radius:7px;border:1px solid #b9a777;background:#fdf8e6;padding:0}
-    .card svg{width:100%;height:100%;font:bold 9px Georgia,serif;text-anchor:middle;fill:#222}
-    .trick{margin:6px 0}.trick .card{width:48px;height:71px}
-    button{cursor:pointer;font:inherit}
-    .card:disabled{opacity:.4;cursor:default}
-    .btn{margin:4px;padding:10px 16px;border:0;border-radius:8px;background:#f0c94a;color:#222;font-weight:bold}
-    #table{min-height:150px;align-items:center;margin:14px 0}
-    #msg{min-height:48px;margin:8px}
-    @media (max-width:400px){
-      .card{width:54px;height:80px}
-      .trick .card{width:42px;height:62px}
-      .p{padding:3px 7px;font-size:14px}
+    main{max-width:860px;margin:0 auto}
+    header{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      margin-bottom:14px;padding:10px 14px;
+      background:var(--panel);border:1px solid var(--panel-border);border-radius:16px;
+      backdrop-filter:blur(8px);
+    }
+    .brand{display:flex;align-items:baseline;gap:10px;text-align:left}
+    h1{margin:0;font:700 24px/1 Georgia,serif;letter-spacing:.02em;color:var(--gold)}
+    .sub{font-size:12px;color:var(--muted)}
+    .topbar-actions{display:flex;gap:6px;flex-wrap:wrap}
+    .icon-btn{
+      border:1px solid var(--panel-border);background:rgba(255,255,255,.06);
+      color:var(--cream);border-radius:10px;padding:7px 10px;font-size:13px;cursor:pointer;
+      transition:transform .12s ease, background .15s ease, border-color .15s ease;
+    }
+    .icon-btn:hover{background:rgba(255,255,255,.12);border-color:rgba(240,201,74,.45)}
+    .icon-btn:active{transform:scale(.97)}
+    .panel{
+      background:var(--panel);border:1px solid var(--panel-border);
+      border-radius:18px;padding:14px;box-shadow:0 14px 34px rgba(0,0,0,.28);
+    }
+    .players{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-bottom:12px}
+    .p{
+      position:relative;padding:9px 11px;border-radius:13px;
+      background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.08);
+      text-align:left;transition:border-color .2s ease, transform .2s ease, background .2s ease;
+    }
+    .p.on{
+      border-color:var(--gold);background:var(--gold-soft);
+      transform:translateY(-2px);box-shadow:0 6px 18px rgba(240,201,74,.14);
+    }
+    .p-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:700}
+    .badge{
+      font-size:10px;padding:2px 6px;border-radius:999px;
+      background:rgba(240,201,74,.2);color:var(--gold);border:1px solid rgba(240,201,74,.4);
+    }
+    .p-score{font-size:18px;font-weight:700;margin-top:2px}
+    .p-meta{font-size:12px;color:var(--muted)}
+    .status-strip{
+      display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+      padding:10px 13px;border-radius:12px;
+      background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.07);
+      font-size:14px;text-align:left;
+    }
+    .pills{display:flex;gap:6px;flex-wrap:wrap}
+    .pill{font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--cream)}
+    .pill.warn{background:rgba(240,201,74,.2);color:var(--gold);font-weight:600}
+    .table-zone{
+      margin:14px 0;min-height:205px;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+      padding:16px 12px;border-radius:18px;
+      background:radial-gradient(circle at 50% 50%, rgba(255,255,255,.06), rgba(0,0,0,.18));
+      border:1px dashed rgba(240,201,74,.24);
+    }
+    .row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+    .slot{display:flex;flex-direction:column;align-items:center;gap:5px;animation:popIn .2s ease}
+    .slot small{font-size:12px;color:var(--muted);font-weight:600}
+    @keyframes popIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+    .card{
+      width:92px;height:136px;border-radius:11px;
+      border:1.5px solid var(--card-border);background:var(--card);padding:0;
+      box-shadow:0 7px 16px rgba(0,0,0,.36);
+      transition:transform .16s ease, box-shadow .16s ease, opacity .16s ease;
+    }
+    .card svg{width:100%;height:100%;display:block}
+    .card:not(:disabled){cursor:pointer;border-color:#d8ad38;box-shadow:0 9px 20px rgba(0,0,0,.42)}
+    .card:not(:disabled):hover,
+    .card:not(:disabled):focus-visible{
+      transform:translateY(-12px);
+      box-shadow:0 16px 28px rgba(240,201,74,.28);
+      outline:2px solid var(--gold);outline-offset:2px;
+    }
+    .card:disabled{opacity:.42;cursor:default}
+    .trick .card{width:64px;height:95px;border-radius:9px;box-shadow:0 4px 10px rgba(0,0,0,.28)}
+    .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0}
+    .btn{
+      border:0;border-radius:12px;padding:11px 18px;font-weight:700;font-size:14px;
+      background:var(--gold);color:#1a241f;cursor:pointer;
+      box-shadow:0 4px 14px rgba(240,201,74,.22);
+      transition:transform .12s ease, filter .15s ease;
+    }
+    .btn:hover{filter:brightness(1.05)}
+    .btn:active{transform:scale(.97)}
+    .btn.secondary{
+      background:rgba(255,255,255,.1);color:var(--cream);
+      border:1px solid rgba(255,255,255,.16);box-shadow:none;
+    }
+    .hand-wrap{margin-top:12px}
+    .hand-label{font-size:13px;color:var(--muted);margin-bottom:8px;text-align:left}
+    .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:12px 0}
+    .sum-card{
+      padding:12px;border-radius:12px;background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.1);text-align:left;
+    }
+    .bar{height:7px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:7px}
+    .bar > i{display:block;height:100%;background:var(--gold)}
+    .bar.over > i{background:#e05a47}
+    .tricks-box{margin-top:14px;text-align:left}
+    details{
+      background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.09);
+      border-radius:14px;padding:10px 12px;
+    }
+    summary{cursor:pointer;font-weight:600;color:var(--gold)}
+    dialog{
+      max-width:540px;width:calc(100% - 24px);
+      background:#152c24;color:var(--cream);
+      border:1px solid var(--panel-border);border-radius:18px;padding:18px;
+      box-shadow:0 24px 60px rgba(0,0,0,.6);
+    }
+    dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
+    dialog h2{margin:0 0 10px;font-family:Georgia,serif;color:var(--gold)}
+    dialog ul{padding-left:18px;margin:8px 0 14px}
+    dialog li{margin-bottom:6px}
+    .menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+    .mode-card{
+      padding:14px;border-radius:14px;border:1px solid var(--panel-border);
+      background:rgba(255,255,255,.05);color:var(--cream);cursor:pointer;text-align:left;
+    }
+    .mode-card:hover{background:var(--gold-soft);border-color:var(--gold)}
+    .mode-card strong{display:block;font-size:17px;color:var(--gold)}
+    .mode-card span{font-size:13px;color:var(--muted)}
+    @media (max-width:560px){
+      header{flex-direction:column;align-items:stretch}
+      .brand{justify-content:space-between}
+      .card{width:72px;height:106px}
+      .trick .card{width:54px;height:80px}
+      .btn{flex:1 1 auto}
     }
   </style>
 </head>
 <body>
   <main>
-    <h1>Kozel</h1>
-    <div id="app"></div>
+    <header>
+      <div class="brand">
+        <h1>Kozel</h1>
+        <span class="sub">jablonecká varianta · v2.1</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-sound" type="button" aria-pressed="false">Zvuk: zapnut</button>
+        <button class="icon-btn" id="btn-last" type="button">Poslední štych</button>
+        <button class="icon-btn" id="btn-rules" type="button">Pravidla</button>
+        <button class="icon-btn" id="btn-menu" type="button">Menu</button>
+      </div>
+    </header>
+    <section class="panel" id="app"></section>
   </main>
+
+  <dialog id="dlg-rules">
+    <h2>Pravidla (jablonecká varianta)</h2>
+    <ul>
+      <li><b>Body v kartách:</b> červená = 1 bod, zelený svršek (Kozel) = 12 bodů.</li>
+      <li><b>Ložení kozla:</b> hráč s kozlem ho může vyložit – body v kole se pak násobí 2×.</li>
+      <li><b>Otevření červené:</b> červenou nelze vynést jako první kartu štychu, dokud už nepadla nebo hráč nemá jen červené.</li>
+      <li><b>Průlet:</b> pokud jeden hráč sebere všechny štychy v kole, má 0 bodů a ostatní dostanou +20 × násobič.</li>
+      <li><b>Konec hry:</b> kdo dosáhne alespoň 100 bodů, končí. Vyhrává nejnižší součet; kdo má nad 100, mečí.</li>
+    </ul>
+    <form method="dialog"><button class="btn">Zavřít</button></form>
+  </dialog>
+
+  <dialog id="dlg-last">
+    <h2>Poslední odehraný štych</h2>
+    <div id="last-content"></div>
+    <form method="dialog" style="margin-top:12px"><button class="btn">Zavřít</button></form>
+  </dialog>
+
   <script>
     const SUITS=[['♥','červená'],['♣','zelený'],['●','kule'],['♠','žaludy']];
-    const RANKS=['7','8','9','10','Sp','Sv','K','E'];
+    const RANK_SHORT=['7','8','9','10','Sp','Sv','K','E'];
+    const RANK_NAME=['7','8','9','10','spodek','svršek','král','eso'];
     const $=document.getElementById('app');
-    let G,audio;
+    let G,audio,soundOn=true,lastTrick=null;
     const isKozel=c=>c.s===1&&c.r===5;
     const pts=c=>c.s===0?1:isKozel(c)?12:0;
-    const SYM=[
-      '<path fill="#c8202a" stroke="#600" d="M10 18C3 13 1 9 1 6a4.5 4.5 0 019-1a4.5 4.5 0 019 1c0 3-2 7-9 12z"/>',
-      '<path fill="#2e8b3a" stroke="#14501d" d="M10 1C18 6 19 13 10 17C1 13 2 6 10 1z"/><path stroke="#f2d13a" fill="none" d="M10 4v15M10 9l-4-2M10 9l4-2M10 13l-4-2M10 13l4-2"/>',
-      '<circle cx="10" cy="10" r="8.5" fill="#f2c230" stroke="#6b4a00"/><path fill="#2e8b3a" d="M2 11h16a8 8 0 01-16 0z"/><path stroke="#c8202a" stroke-width="2.5" d="M2 10h16"/>',
-      '<path fill="#e9b52c" stroke="#6b4a00" d="M5 9h10c0 6-3 9-5 10c-2-1-5-4-5-10z"/><path fill="#c8202a" d="M5 12h10v2H5z"/><path fill="#2e7d32" stroke="#14501d" d="M3 9q0-7 7-7t7 7z"/>'
+
+    const SUIT_SVG=[
+      '<path fill="#c41e28" stroke="#5b0d12" stroke-width="1.1" d="M12 21C5 16 2 11.5 2 8a5.2 5.2 0 0110-1.6A5.2 5.2 0 0122 8c0 3.5-3 8-10 13z"/>',
+      '<path fill="#267d34" stroke="#103d18" stroke-width="1.1" d="M12 2C19.5 7.5 21 15 12 20.5C3 15 4.5 7.5 12 2z"/><path stroke="#f3d246" stroke-width="1.1" fill="none" d="M12 5v16M12 9.5l-4.2-2.2M12 9.5l4.2-2.2M12 14l-4.8-2.3M12 14l4.8-2.3"/>',
+      '<circle cx="12" cy="12" r="9.2" fill="#e9b427" stroke="#5c3e00" stroke-width="1.2"/><path fill="#267d34" d="M3.2 13.5h17.6a9.2 9.2 0 01-17.6 0z"/><rect x="2.8" y="10.4" width="18.4" height="3.2" fill="#c41e28"/>',
+      '<path fill="#d89d22" stroke="#5c3e00" stroke-width="1.1" d="M6.2 11h11.6c0 6.2-3.2 9.6-5.8 11-2.6-1.4-5.8-4.8-5.8-11z"/><rect x="6.2" y="14.2" width="11.6" height="2.4" fill="#c41e28"/><path fill="#267d34" stroke="#103d18" stroke-width="1" d="M4.5 11.2C4.5 5.4 8 3.2 12 3.2s7.5 2.2 7.5 8z"/><path fill="#5c3e00" d="M11 1.5h2v2.4h-2z"/>'
     ];
-    const sym=(s,x,y,w)=>`<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 20 20">${SYM[s]}</svg>`;
-    function face(c){
-      let h='';
-      if(c.r<4){
-        const n=c.r+7,k=n>>1,num=['VII','VIII','IX','X'][c.r];
-        for(let i=0;i<k;i++)for(const x of [9,41])h+=sym(c.s,x,12+i*56/(k-1),12);
-        if(n%2)h+=sym(c.s,25,40,12);
-        h+=`<text x="31" y="10">${num}</text><text x="31" y="10" transform="rotate(180 31 46)">${num}</text>`;
-      }else if(c.r<7){
-        h=sym(c.s,4,c.r===4?68:4,20)
-         +'<path fill="#2c5aa0" stroke="#222" d="M19 72l5-31h14l5 31z"/><path fill="#c8202a" d="M24 41h14l-2 14H26z"/><circle cx="31" cy="33" r="8" fill="#f1c9a5" stroke="#222"/>'
-         +(c.r===6?'<path fill="#f2c230" stroke="#6b4a00" d="M21 27V13l5 6 5-8 5 8 5-6v14z"/>':'<path fill="#2e7d32" d="M21 29q10-18 20 0z"/>')
-         +`<text x="31" y="86">${['spodek','svršek','král'][c.r-4]}</text>`;
-      }else h=sym(c.s,11,22,40)+'<text x="31" y="14">eso</text><text x="31" y="82">eso</text>';
-      if(isKozel(c))h+='<rect x="14" y="74" width="34" height="14" rx="3" fill="#176b2c"/><text x="31" y="84" style="fill:#fff">kozel</text>';
-      return `<svg viewBox="0 0 62 92">${h}</svg>`;
+    const suitColor=s=>s===0?'#b81b25':s===1?'#1f6f2e':s===2?'#9d6b00':'#6e470c';
+
+    function pip(s,x,y,size){
+      return `<g transform="translate(${x},${y}) scale(${size/24})">${SUIT_SVG[s]}</g>`;
     }
-    const card=(c,attr='disabled style="opacity:1"')=>`<button class="card" aria-label="${['7','8','9','10','spodek','svršek','král','eso'][c.r]} ${SUITS[c.s][1]}" ${attr}>${face(c)}</button>`;
-    const myTricks=()=>G.won.length?G.won.map(t=>`<div class="row trick">${t.map(c=>card(c)).join('')}</div>`).join(''):'<p>Zatím nemáš žádný štych.</p>';
+
+    function corner(c){
+      const lbl=RANK_SHORT[c.r];
+      const col=suitColor(c.s);
+      const top=`<g transform="translate(6,6)">
+        <rect x="0" y="0" width="22" height="31" rx="4" fill="#fffdf5" stroke="#d5c28d" stroke-width=".9"/>
+        <text x="11" y="13" font-family="Georgia,serif" font-size="11.5" font-weight="bold" fill="${col}" text-anchor="middle">${lbl}</text>
+        ${pip(c.s,4.5,16,13)}
+      </g>`;
+      const bot=`<g transform="translate(92,136) rotate(180) translate(6,6)">
+        <rect x="0" y="0" width="22" height="31" rx="4" fill="#fffdf5" stroke="#d5c28d" stroke-width=".9"/>
+        <text x="11" y="13" font-family="Georgia,serif" font-size="11.5" font-weight="bold" fill="${col}" text-anchor="middle">${lbl}</text>
+        ${pip(c.s,4.5,16,13)}
+      </g>`;
+      return top+bot;
+    }
+
+    function germanFigure(c){
+      const isKing=c.r===6;
+      const isOber=c.r===5;
+      const coat=isKing?'#7c1d28':isOber?'#1f6f2e':'#2c4d8a';
+      const trim='#e7be43';
+      const title=c.r===4?'SPOD':c.r===5?'SVRŠ':'KRÁL';
+      return `
+        <rect x="24" y="20" width="72" height="96" rx="8" fill="#f7eed2" stroke="#9e7d3c" stroke-width="1.3"/>
+        <rect x="28" y="24" width="64" height="88" rx="5" fill="none" stroke="${trim}" stroke-width=".9" stroke-dasharray="3 2"/>
+        <path d="M37 104 L45 64 Q60 58 75 64 L83 104 Z" fill="${coat}" stroke="#231d14" stroke-width="1.4"/>
+        <path d="M46 66 L60 88 L74 66" fill="none" stroke="${trim}" stroke-width="2.4"/>
+        <circle cx="60" cy="48" r="11.5" fill="#f2c99e" stroke="#231d14" stroke-width="1.3"/>
+        <circle cx="56" cy="46.5" r="1.3" fill="#231d14"/>
+        <circle cx="64" cy="46.5" r="1.3" fill="#231d14"/>
+        <path d="M56.5 52.5 Q60 55.5 63.5 52.5" fill="none" stroke="#6d3523" stroke-width="1.2"/>
+        ${isKing
+          ?'<path d="M45 39 L44 25 L53 33 L60 22 L67 33 L76 25 L75 39 Z" fill="#e9b427" stroke="#4e3500" stroke-width="1.2"/>'
+          :isOber
+            ?'<path d="M44 39 Q60 23 76 39 Z" fill="#1f6f2e" stroke="#103d18" stroke-width="1.2"/><rect x="47" y="37" width="26" height="4" rx="2" fill="#e9b427"/>'
+            :'<path d="M46 39 L52 28 L74 33 L73 39 Z" fill="#c41e28" stroke="#4e0c11" stroke-width="1.2"/>'}
+        ${pip(c.s,51,79,18)}
+        <rect x="33" y="96" width="54" height="15" rx="4" fill="#1b2c24" stroke="${trim}" stroke-width=".9"/>
+        <text x="60" y="107" font-family="Georgia,serif" font-size="9.5" font-weight="bold" fill="#fff6d6" text-anchor="middle">${title}</text>
+      `;
+    }
+
+    function face(c){
+      let body='';
+      if(c.r<4){
+        const n=c.r+7;
+        const coords={
+          7:[[50,60]],
+          8:[[50,36],[50,84]],
+          9:[[35,34],[65,34],[50,60],[35,86],[65,86]],
+          10:[[35,32],[65,32],[35,51],[65,51],[35,69],[65,69],[35,88],[65,88]]
+        }[n];
+        const sz=n===7?34:n===8?28:22;
+        for(const [x,y] of coords)body+=pip(c.s,x-sz/2,y-sz/2,sz);
+      }else if(c.r<7){
+        body=germanFigure(c);
+      }else{
+        body=`
+          <circle cx="60" cy="68" r="32" fill="#f7eed2" stroke="#9e7d3c" stroke-width="1.4"/>
+          <circle cx="60" cy="68" r="27" fill="none" stroke="#e7be43" stroke-width="1"/>
+          ${pip(c.s,39,47,42)}
+        `;
+      }
+      const kozelTag=isKozel(c)
+        ?`<g transform="translate(22,113)">
+            <rect x="0" y="0" width="56" height="18" rx="5" fill="#156327" stroke="#f0c94a" stroke-width="1.2"/>
+            <text x="28" y="12.5" font-family="Georgia,serif" font-size="10.5" font-weight="bold" fill="#fff" text-anchor="middle">KOZEL</text>
+          </g>`
+        :'';
+      return `<svg viewBox="0 0 100 148">
+        <rect x="2" y="2" width="96" height="144" rx="9" fill="#fdf7e3" stroke="#d8c38a" stroke-width="1.2"/>
+        ${body}
+        ${corner(c)}
+        ${kozelTag}
+      </svg>`;
+    }
+
+    const card=(c,attr='disabled style="opacity:1"')=>`<button class="card" type="button" aria-label="${RANK_NAME[c.r]} ${SUITS[c.s][1]}" ${attr}>${face(c)}</button>`;
+    const myTricks=()=>G.won.length?G.won.map(t=>`<div class="row trick">${t.map(c=>card(c)).join('')}</div>`).join(''):'<p class="p-meta">Zatím nemáš žádný štych.</p>';
 
     function menu(){
-      $.innerHTML='<p>Jablonecká varianta. Kolik chceš soupeřů?</p>'+[2,3,4].map(n=>`<button class="btn" data-n="${n}">${n} soupeře</button>`).join('');
+      G=null;lastTrick=null;
+      $.innerHTML=`
+        <h2 style="margin:4px 0 6px;font-family:Georgia,serif;color:var(--gold)">Nová partie</h2>
+        <p class="p-meta" style="margin:0 0 12px">Vyber počet soupeřů a volitelně si uprav jména hráčů.</p>
+        <div class="row" style="margin-bottom:14px">
+          <input id="n0" class="icon-btn" style="text-align:left;min-width:120px" value="Ty" aria-label="Tvé jméno">
+          <input id="n1" class="icon-btn" style="text-align:left;min-width:120px" value="Anča" aria-label="Soupeř 1">
+          <input id="n2" class="icon-btn" style="text-align:left;min-width:120px" value="Bára" aria-label="Soupeř 2">
+          <input id="n3" class="icon-btn" style="text-align:left;min-width:120px" value="Cyril" aria-label="Soupeř 3">
+          <input id="n4" class="icon-btn" style="text-align:left;min-width:120px" value="Dan" aria-label="Soupeř 4">
+        </div>
+        <div class="menu-grid">
+          ${[2,3,4].map(n=>`<button class="mode-card" type="button" data-n="${n}"><strong>${n} soupeři</strong><span>${n+1} hráčů u stolu · do 100 bodů</span></button>`).join('')}
+        </div>`;
       $.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{
         const n=+b.dataset.n+1;
-        G={n,names:['Ty','Anča','Bára','Cyril','Dan'].slice(0,n),score:Array(n).fill(0),dealer:Math.random()*n|0};
+        const custom=[0,1,2,3,4].map(i=>document.getElementById('n'+i).value.trim()||['Ty','Anča','Bára','Cyril','Dan'][i]);
+        G={n,names:custom.slice(0,n),score:Array(n).fill(0),dealer:Math.random()*n|0};
         deal();
       });
     }
@@ -104,16 +345,16 @@
       G.turn=(G.dealer+1)%G.n;
       G.trick=[];G.red=false;G.won=[];G.show=false;G.taken=Array(G.n).fill(0);G.tricks=Array(G.n).fill(0);
       G.mult=1;G.kozelAt=G.dealer;G.phase='declare';
-      G.msg=`Rozdává: ${G.names[G.dealer]}. Začíná: ${G.names[G.turn]}.`;
+      G.msg=`Rozdává ${G.names[G.dealer]}, začíná ${G.names[G.turn]}.`;
       const h=G.hands.findIndex(x=>x.some(isKozel));
       if(h===0){render();return}
       const hand=G.hands[h];
       if(hand.filter(c=>c.s===1&&c.r<5).length>=3&&hand.filter(c=>c.s===0&&c.r>4).length<2)declare(h);
       start();
     }
-    function declare(p){G.mult=2;G.holder=p;G.msg+=` ${G.names[p]} loží kozla, body se zdvojnásobují!`}
+    function declare(p){G.mult=2;G.holder=p;G.msg+=` ${G.names[p]} loží kozla (2×).`}
     function start(){G.phase='play';render();next()}
-    function next(){if(G.phase==='play'&&G.turn!==0)setTimeout(()=>play(G.turn,choose(G.turn)),800)}
+    function next(){if(G.phase==='play'&&G.turn!==0)setTimeout(()=>play(G.turn,choose(G.turn)),680)}
     function legal(p){
       const h=G.hands[p];
       if(!G.trick.length){
@@ -153,7 +394,7 @@
     function choose(p){
       const options=legal(p);
       if(options.length===1)return options[0];
-      const cost=options.map(()=>0),N=300;
+      const cost=options.map(()=>0),N=260;
       for(let i=0;i<N;i++){
         const hands=guess(p);if(!hands)continue;
         options.forEach((c,j)=>{
@@ -179,6 +420,7 @@
       G.played.push(c);G.trick.push({p,c});if(c.s===0)G.red=true;
       if(G.trick.length<G.n){G.turn=(p+1)%G.n;render();next();return}
       const w=winner().p;
+      lastTrick={winner:w,cards:G.trick.map(t=>({name:G.names[t.p],card:t.c}))};
       G.phase='wait';G.turn=w;G.msg=`Štych bere ${G.names[w]}.`;
       render();
       setTimeout(()=>{
@@ -187,7 +429,7 @@
         for(const t of G.trick){G.taken[w]+=pts(t.c);if(isKozel(t.c))G.kozelAt=w}
         G.trick=[];
         if(G.hands[0].length){G.phase='play';render();next()}else endRound();
-      },1600);
+      },1350);
     }
     function endRound(){
       const total=G.tricks.length&&G.tricks.reduce((a,b)=>a+b);
@@ -197,19 +439,36 @@
       G.dealer=G.kozelAt;
       const over=G.score.some(s=>s>=100);
       G.phase='end';
-      let html=(sweep<0?'':`<p><b>Průlet! ${G.names[sweep]} bere všechny štychy.</b></p>`)+G.names.map((n,p)=>`<p>${n}: +${add[p]}, celkem <b>${G.score[p]}</b></p>`).join('');
+      const cardsHtml=G.names.map((n,p)=>{
+        const pct=Math.min(100,G.score[p]);
+        return `<div class="sum-card">
+          <div class="p-top"><span>${n}</span><span>+${add[p]} b.</span></div>
+          <div class="p-score">${G.score[p]} b.</div>
+          <div class="bar ${G.score[p]>100?'over':''}"><i style="width:${pct}%"></i></div>
+        </div>`;
+      }).join('');
+      let extra='';
+      if(sweep>=0)extra+=`<div class="status-strip" style="margin-bottom:10px"><span class="pill warn">Průlet! ${G.names[sweep]} bere všechny štychy.</span></div>`;
       if(over){
         const min=Math.min(...G.score);
-        html+=`<h2>Vítěz: ${G.names.filter((n,p)=>G.score[p]===min).join(', ')}</h2>`;
-        G.score.forEach((s,p)=>{if(s>100)html+=`<p>${G.names[p]} mečí ${s-100}×: ${'mééé '.repeat(s-100)}</p>`});
-        if(G.score.some(s=>s>100))html+='<button class="btn" id="bleat">Zamečet</button>';
+        extra+=`<h2 style="font-family:Georgia,serif;color:var(--gold);margin:12px 0 6px">Vítěz: ${G.names.filter((n,p)=>G.score[p]===min).join(', ')}</h2>`;
+        G.score.forEach((s,p)=>{if(s>100)extra+=`<p class="p-meta">${G.names[p]} mečí ${s-100}×: ${'mééé '.repeat(Math.min(8,s-100))}</p>`});
       }
-      $.innerHTML=html+`<button class="btn" id="go">${over?'Nová hra':'Další kolo'}</button><details><summary>Moje štychy (${G.won.length})</summary>${myTricks()}</details>`;
+      $.innerHTML=`
+        <h2 style="margin:4px 0 10px;font-family:Georgia,serif;color:var(--gold)">Konec kola</h2>
+        ${extra}
+        <div class="summary-grid">${cardsHtml}</div>
+        <div class="actions">
+          <button class="btn" id="go" type="button">${over?'Nová hra':'Další kolo'}</button>
+          ${over&&G.score.some(s=>s>100)?'<button class="btn secondary" id="bleat" type="button">Zamečet</button>':''}
+        </div>
+        <div class="tricks-box"><details><summary>Moje štychy (${G.won.length})</summary>${myTricks()}</details></div>`;
       document.getElementById('go').onclick=over?menu:deal;
       const b=document.getElementById('bleat');
       if(b)b.onclick=()=>bleat(Math.min(40,G.score.reduce((a,s)=>a+Math.max(0,s-100),0)));
     }
     function bleat(n){
+      if(!soundOn)return;
       audio=audio||new (window.AudioContext||window.webkitAudioContext)();
       audio.resume().then(()=>{
         for(let i=0;i<n;i++){
@@ -220,17 +479,37 @@
           o.connect(g).connect(audio.destination);
           o.start(t);l.start(t);o.stop(t+.4);l.stop(t+.4);
         }
-      });
+      }).catch(()=>{});
     }
     function render(){
       const mine=G.phase==='play'&&G.turn===0, ok=mine?legal(0):[];
-      $.innerHTML=`<div class="row">${G.names.map((n,p)=>`<div class="p ${G.turn===p?'on':''}">${n}: ${G.score[p]} b.<br><small>v kole ${G.taken[p]*G.mult}, štychů ${G.tricks[p]}</small></div>`).join('')}</div>
-      <div class="row" id="table">${G.trick.map(t=>`<div>${card(t.c)}<small>${G.names[t.p]}</small></div>`).join('')}</div>
-      <div id="msg">${G.msg}${G.mult>1?' (ložený kozel 2×)':''}${mine?'<br><b>Hraješ.</b>':''}</div>
-      ${G.phase==='declare'?'<div><button class="btn" id="yes">Ložit kozla</button><button class="btn" id="no">Neložit</button></div>':''}
-      <div class="row">${G.hands[0].map((c,i)=>card(c,`data-i="${i}" ${G.phase==='declare'?'disabled style="opacity:1"':ok.includes(c)?'':'disabled'}`)).join('')}</div>
-      <button class="btn" id="peek">${G.show?'Skrýt':'Zobrazit'} moje štychy (${G.won.length})</button>${G.show?myTricks():''}`;
-      document.getElementById('peek').onclick=()=>{G.show=!G.show;render()};
+      const leadSuit=G.trick.length?SUITS[G.trick[0].c.s][1]:'volná ruka';
+      $.innerHTML=`
+        <div class="players">${G.names.map((n,p)=>`
+          <div class="p ${G.turn===p?'on':''}">
+            <div class="p-top"><span>${n}</span>${G.dealer===p?'<span class="badge">D</span>':''}</div>
+            <div class="p-score">${G.score[p]} b.</div>
+            <div class="p-meta">kolo ${G.taken[p]*G.mult} · ${G.tricks[p]} štychů</div>
+          </div>`).join('')}</div>
+        <div class="status-strip">
+          <div>${G.msg}${mine?' <b>· Na tahu jsi ty.</b>':''}</div>
+          <div class="pills">
+            <span class="pill">Štych: ${leadSuit}</span>
+            <span class="pill ${G.red?'warn':''}">${G.red?'Červená otevřena':'Červená zavřena'}</span>
+            ${G.mult>1?'<span class="pill warn">2× Kozel</span>':''}
+          </div>
+        </div>
+        <div class="table-zone">
+          <div class="row">${G.trick.length?G.trick.map(t=>`<div class="slot">${card(t.c)}<small>${G.names[t.p]}</small></div>`).join(''):'<span class="p-meta">Stůl čeká na první kartu.</span>'}</div>
+        </div>
+        ${G.phase==='declare'?'<div class="actions"><button class="btn" id="yes" type="button">Ložit kozla (2×)</button><button class="btn secondary" id="no" type="button">Neložit</button></div>':''}
+        <div class="hand-wrap">
+          <div class="hand-label">Tvoje karty (${G.hands[0].length})</div>
+          <div class="row">${G.hands[0].map((c,i)=>card(c,`data-i="${i}" ${G.phase==='declare'?'disabled style="opacity:1"':ok.includes(c)?'':'disabled'}`)).join('')}</div>
+        </div>
+        <div class="tricks-box">
+          <details ${G.show?'open':''}><summary>Moje štychy (${G.won.length})</summary>${myTricks()}</details>
+        </div>`;
       $.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
         if(G.phase==='play'&&G.turn===0)play(0,G.hands[0][+b.dataset.i]);
       });
@@ -240,10 +519,25 @@
       }
     }
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+    document.getElementById('btn-menu').onclick=menu;
+    document.getElementById('btn-rules').onclick=()=>document.getElementById('dlg-rules').showModal();
+    document.getElementById('btn-last').onclick=()=>{
+      const box=document.getElementById('last-content');
+      if(!lastTrick){
+        box.innerHTML='<p class="p-meta">Zatím nebyl dohrán žádný štych.</p>';
+      }else{
+        box.innerHTML=`<p class="p-meta">Vyhrál: <b>${G?G.names[lastTrick.winner]:''}</b></p><div class="row trick">${lastTrick.cards.map(t=>`<div class="slot">${card(t.card)}<small>${t.name}</small></div>`).join('')}</div>`;
+      }
+      document.getElementById('dlg-last').showModal();
+    };
+    document.getElementById('btn-sound').onclick=e=>{
+      soundOn=!soundOn;
+      e.currentTarget.textContent=`Zvuk: ${soundOn?'zapnut':'vypnut'}`;
+      e.currentTarget.setAttribute('aria-pressed',String(!soundOn));
+    };
+
+    if('serviceWorker' in navigator){
+      window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})});
     }
     menu();
   </script>

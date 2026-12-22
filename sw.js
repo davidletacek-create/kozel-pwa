@@ -1,4 +1,4 @@
-const CACHE = 'kozel-v1';
+const CACHE = 'kozel-v2.1';
 const ASSETS = [
   './',
   './index.html',
