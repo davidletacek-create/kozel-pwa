@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#234a3c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kozel">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>Kozel (jablonecká varianta)</title>
+  <style>
+    :root{color-scheme:dark}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      margin:0;min-height:100vh;min-height:100dvh;
+      background:#234a3c;color:#f6f1e1;
+      font:16px/1.4 Georgia,serif;text-align:center;
+      padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);
+      user-select:none;
+    }
+    main{max-width:640px;margin:auto;padding-bottom:16px}
+    h1{margin:10px 0;font-size:28px}
+    .row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+    .p{border:2px solid transparent;border-radius:8px;padding:4px 10px;background:#1a382d}
+    .p.on{border-color:#f0c94a}
+    .card{width:64px;height:94px;border-radius:7px;border:1px solid #b9a777;background:#fdf8e6;padding:0}
+    .card svg{width:100%;height:100%;font:bold 9px Georgia,serif;text-anchor:middle;fill:#222}
+    .trick{margin:6px 0}.trick .card{width:48px;height:71px}
+    button{cursor:pointer;font:inherit}
+    .card:disabled{opacity:.4;cursor:default}
+    .btn{margin:4px;padding:10px 16px;border:0;border-radius:8px;background:#f0c94a;color:#222;font-weight:bold}
+    #table{min-height:150px;align-items:center;margin:14px 0}
+    #msg{min-height:48px;margin:8px}
+    @media (max-width:400px){
+      .card{width:54px;height:80px}
+      .trick .card{width:42px;height:62px}
+      .p{padding:3px 7px;font-size:14px}
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Kozel</h1>
+    <div id="app"></div>
+  </main>
+  <script>
+    const SUITS=[['♥','červená'],['♣','zelený'],['●','kule'],['♠','žaludy']];
+    const RANKS=['7','8','9','10','Sp','Sv','K','E'];
+    const $=document.getElementById('app');
+    let G,audio;
+    const isKozel=c=>c.s===1&&c.r===5;
+    const pts=c=>c.s===0?1:isKozel(c)?12:0;
+    const SYM=[
+      '<path fill="#c8202a" stroke="#600" d="M10 18C3 13 1 9 1 6a4.5 4.5 0 019-1a4.5 4.5 0 019 1c0 3-2 7-9 12z"/>',
+      '<path fill="#2e8b3a" stroke="#14501d" d="M10 1C18 6 19 13 10 17C1 13 2 6 10 1z"/><path stroke="#f2d13a" fill="none" d="M10 4v15M10 9l-4-2M10 9l4-2M10 13l-4-2M10 13l4-2"/>',
+      '<circle cx="10" cy="10" r="8.5" fill="#f2c230" stroke="#6b4a00"/><path fill="#2e8b3a" d="M2 11h16a8 8 0 01-16 0z"/><path stroke="#c8202a" stroke-width="2.5" d="M2 10h16"/>',
+      '<path fill="#e9b52c" stroke="#6b4a00" d="M5 9h10c0 6-3 9-5 10c-2-1-5-4-5-10z"/><path fill="#c8202a" d="M5 12h10v2H5z"/><path fill="#2e7d32" stroke="#14501d" d="M3 9q0-7 7-7t7 7z"/>'
+    ];
+    const sym=(s,x,y,w)=>`<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 20 20">${SYM[s]}</svg>`;
+    function face(c){
+      let h='';
+      if(c.r<4){
+        const n=c.r+7,k=n>>1,num=['VII','VIII','IX','X'][c.r];
+        for(let i=0;i<k;i++)for(const x of [9,41])h+=sym(c.s,x,12+i*56/(k-1),12);
+        if(n%2)h+=sym(c.s,25,40,12);
+        h+=`<text x="31" y="10">${num}</text><text x="31" y="10" transform="rotate(180 31 46)">${num}</text>`;
+      }else if(c.r<7){
+        h=sym(c.s,4,c.r===4?68:4,20)
+         +'<path fill="#2c5aa0" stroke="#222" d="M19 72l5-31h14l5 31z"/><path fill="#c8202a" d="M24 41h14l-2 14H26z"/><circle cx="31" cy="33" r="8" fill="#f1c9a5" stroke="#222"/>'
+         +(c.r===6?'<path fill="#f2c230" stroke="#6b4a00" d="M21 27V13l5 6 5-8 5 8 5-6v14z"/>':'<path fill="#2e7d32" d="M21 29q10-18 20 0z"/>')
+         +`<text x="31" y="86">${['spodek','svršek','král'][c.r-4]}</text>`;
+      }else h=sym(c.s,11,22,40)+'<text x="31" y="14">eso</text><text x="31" y="82">eso</text>';
+      if(isKozel(c))h+='<rect x="14" y="74" width="34" height="14" rx="3" fill="#176b2c"/><text x="31" y="84" style="fill:#fff">kozel</text>';
+      return `<svg viewBox="0 0 62 92">${h}</svg>`;
+    }
+    const card=(c,attr='disabled style="opacity:1"')=>`<button class="card" aria-label="${['7','8','9','10','spodek','svršek','král','eso'][c.r]} ${SUITS[c.s][1]}" ${attr}>${face(c)}</button>`;
+    const myTricks=()=>G.won.length?G.won.map(t=>`<div class="row trick">${t.map(c=>card(c)).join('')}</div>`).join(''):'<p>Zatím nemáš žádný štych.</p>';
+
+    function menu(){
+      $.innerHTML='<p>Jablonecká varianta. Kolik chceš soupeřů?</p>'+[2,3,4].map(n=>`<button class="btn" data-n="${n}">${n} soupeře</button>`).join('');
+      $.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{
+        const n=+b.dataset.n+1;
+        G={n,names:['Ty','Anča','Bára','Cyril','Dan'].slice(0,n),score:Array(n).fill(0),dealer:Math.random()*n|0};
+        deal();
+      });
+    }
+    function deck(){
+      const d=[];
+      for(let s=0;s<4;s++)for(let r=0;r<8;r++)if(!(G.n!==4&&r===0&&s>1))d.push({s,r});
+      return d;
+    }
+    function shuffle(d){
+      for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
+      return d;
+    }
+    function deal(){
+      const d=shuffle(deck());
+      G.played=[];G.void=G.names.map(()=>[false,false,false,false]);G.holder=-1;
+      G.hands=G.names.map((_,p)=>d.filter((c,i)=>i%G.n===p).sort((a,b)=>a.s-b.s||a.r-b.r));
+      G.turn=(G.dealer+1)%G.n;
+      G.trick=[];G.red=false;G.won=[];G.show=false;G.taken=Array(G.n).fill(0);G.tricks=Array(G.n).fill(0);
+      G.mult=1;G.kozelAt=G.dealer;G.phase='declare';
+      G.msg=`Rozdává: ${G.names[G.dealer]}. Začíná: ${G.names[G.turn]}.`;
+      const h=G.hands.findIndex(x=>x.some(isKozel));
+      if(h===0){render();return}
+      const hand=G.hands[h];
+      if(hand.filter(c=>c.s===1&&c.r<5).length>=3&&hand.filter(c=>c.s===0&&c.r>4).length<2)declare(h);
+      start();
+    }
+    function declare(p){G.mult=2;G.holder=p;G.msg+=` ${G.names[p]} loží kozla, body se zdvojnásobují!`}
+    function start(){G.phase='play';render();next()}
+    function next(){if(G.phase==='play'&&G.turn!==0)setTimeout(()=>play(G.turn,choose(G.turn)),800)}
+    function legal(p){
+      const h=G.hands[p];
+      if(!G.trick.length){
+        const other=h.filter(c=>c.s!==0);
+        return G.red||!other.length?h:other;
+      }
+      const f=h.filter(c=>c.s===G.trick[0].c.s);
+      return f.length?f:h;
+    }
+    function winner(trick=G.trick){
+      return trick.reduce((w,t)=>t.c.s===w.c.s&&t.c.r>w.c.r?t:w);
+    }
+    function follow(cards,trick,n){
+      const o=[...cards].sort((a,b)=>a.r-b.r),lead=trick[0].c.s;
+      if(o[0].s!==lead)return o.find(isKozel)||o.filter(c=>c.s===0).pop()||o[o.length-1];
+      const top=winner(trick).c.r,under=o.filter(c=>c.r<top);
+      if(under.length)return under.find(isKozel)||under[under.length-1];
+      const safe=o.filter(c=>!isKozel(c));
+      const clean=trick.length===n-1&&!trick.some(t=>pts(t.c));
+      return (clean?safe[safe.length-1]:safe[0])||o[0];
+    }
+    function guess(p){
+      const seen=[...G.played,...G.hands[p]].map(c=>c.s*8+c.r);
+      const unknown=deck().filter(c=>!seen.includes(c.s*8+c.r));
+      for(let k=0;k<30;k++){
+        const hands=G.hands.map((h,q)=>q===p?h:[]),free=G.hands.map((h,q)=>q===p?0:h.length);
+        const able=c=>free.map((f,q)=>q).filter(q=>free[q]>0&&(k>25||!G.void[q][c.s])&&(!isKozel(c)||G.holder<0||G.holder===q));
+        const cards=shuffle([...unknown]).sort((a,b)=>(isKozel(b)&&G.holder>=0)-(isKozel(a)&&G.holder>=0)||G.void.filter(v=>v[b.s]).length-G.void.filter(v=>v[a.s]).length);
+        if(cards.every(c=>{
+          const q=able(c);if(!q.length)return false;
+          let x=Math.random()*q.reduce((t,i)=>t+free[i],0);
+          const i=q.find(i=>(x-=free[i])<0);
+          hands[i].push(c);free[i]--;return true;
+        }))return hands;
+      }
+    }
+    function choose(p){
+      const options=legal(p);
+      if(options.length===1)return options[0];
+      const cost=options.map(()=>0),N=300;
+      for(let i=0;i<N;i++){
+        const hands=guess(p);if(!hands)continue;
+        options.forEach((c,j)=>{
+          const t=[...G.trick,{p,c}];
+          for(let q=(p+1)%G.n;t.length<G.n;q=(q+1)%G.n)t.push({p:q,c:follow(playable(hands[q],t),t,G.n)});
+          if(winner(t).p===p)cost[j]+=t.reduce((a,x)=>a+pts(x.c),0)/N;
+        });
+      }
+      const out=G.played.some(isKozel);
+      const danger=c=>isKozel(c)?6:c.r*.15+(c.s===0?.4:0)+(c.s===1&&c.r>5&&!out?1.5:0);
+      const val=options.map((c,j)=>cost[j]-danger(c)*.6);
+      return options[val.indexOf(Math.min(...val))];
+    }
+    function playable(h,trick){
+      const f=h.filter(c=>c.s===trick[0].c.s);
+      return f.length?f:h;
+    }
+    function play(p,c){
+      G.hands[p].splice(G.hands[p].indexOf(c),1);
+      const lead=G.trick[0];
+      if(lead&&c.s!==lead.c.s)G.void[p][lead.c.s]=true;
+      if(!lead&&c.s===0&&!G.red)G.void[p]=[false,true,true,true];
+      G.played.push(c);G.trick.push({p,c});if(c.s===0)G.red=true;
+      if(G.trick.length<G.n){G.turn=(p+1)%G.n;render();next();return}
+      const w=winner().p;
+      G.phase='wait';G.turn=w;G.msg=`Štych bere ${G.names[w]}.`;
+      render();
+      setTimeout(()=>{
+        G.tricks[w]++;
+        if(w===0)G.won.push(G.trick.map(t=>t.c));
+        for(const t of G.trick){G.taken[w]+=pts(t.c);if(isKozel(t.c))G.kozelAt=w}
+        G.trick=[];
+        if(G.hands[0].length){G.phase='play';render();next()}else endRound();
+      },1600);
+    }
+    function endRound(){
+      const total=G.tricks.length&&G.tricks.reduce((a,b)=>a+b);
+      const sweep=G.tricks.indexOf(total);
+      const add=G.taken.map((v,p)=>sweep<0?v*G.mult:p===sweep?0:20*G.mult);
+      add.forEach((v,p)=>G.score[p]+=v);
+      G.dealer=G.kozelAt;
+      const over=G.score.some(s=>s>=100);
+      G.phase='end';
+      let html=(sweep<0?'':`<p><b>Průlet! ${G.names[sweep]} bere všechny štychy.</b></p>`)+G.names.map((n,p)=>`<p>${n}: +${add[p]}, celkem <b>${G.score[p]}</b></p>`).join('');
+      if(over){
+        const min=Math.min(...G.score);
+        html+=`<h2>Vítěz: ${G.names.filter((n,p)=>G.score[p]===min).join(', ')}</h2>`;
+        G.score.forEach((s,p)=>{if(s>100)html+=`<p>${G.names[p]} mečí ${s-100}×: ${'mééé '.repeat(s-100)}</p>`});
+        if(G.score.some(s=>s>100))html+='<button class="btn" id="bleat">Zamečet</button>';
+      }
+      $.innerHTML=html+`<button class="btn" id="go">${over?'Nová hra':'Další kolo'}</button><details><summary>Moje štychy (${G.won.length})</summary>${myTricks()}</details>`;
+      document.getElementById('go').onclick=over?menu:deal;
+      const b=document.getElementById('bleat');
+      if(b)b.onclick=()=>bleat(Math.min(40,G.score.reduce((a,s)=>a+Math.max(0,s-100),0)));
+    }
+    function bleat(n){
+      audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+      audio.resume().then(()=>{
+        for(let i=0;i<n;i++){
+          const t=audio.currentTime+i*.5,o=audio.createOscillator(),g=audio.createGain(),l=audio.createOscillator(),d=audio.createGain();
+          o.type='sawtooth';o.frequency.value=330;
+          l.frequency.value=14;d.gain.value=30;l.connect(d).connect(o.frequency);
+          g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);
+          o.connect(g).connect(audio.destination);
+          o.start(t);l.start(t);o.stop(t+.4);l.stop(t+.4);
+        }
+      });
+    }
+    function render(){
+      const mine=G.phase==='play'&&G.turn===0, ok=mine?legal(0):[];
+      $.innerHTML=`<div class="row">${G.names.map((n,p)=>`<div class="p ${G.turn===p?'on':''}">${n}: ${G.score[p]} b.<br><small>v kole ${G.taken[p]*G.mult}, štychů ${G.tricks[p]}</small></div>`).join('')}</div>
+      <div class="row" id="table">${G.trick.map(t=>`<div>${card(t.c)}<small>${G.names[t.p]}</small></div>`).join('')}</div>
+      <div id="msg">${G.msg}${G.mult>1?' (ložený kozel 2×)':''}${mine?'<br><b>Hraješ.</b>':''}</div>
+      ${G.phase==='declare'?'<div><button class="btn" id="yes">Ložit kozla</button><button class="btn" id="no">Neložit</button></div>':''}
+      <div class="row">${G.hands[0].map((c,i)=>card(c,`data-i="${i}" ${G.phase==='declare'?'disabled style="opacity:1"':ok.includes(c)?'':'disabled'}`)).join('')}</div>
+      <button class="btn" id="peek">${G.show?'Skrýt':'Zobrazit'} moje štychy (${G.won.length})</button>${G.show?myTricks():''}`;
+      document.getElementById('peek').onclick=()=>{G.show=!G.show;render()};
+      $.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
+        if(G.phase==='play'&&G.turn===0)play(0,G.hands[0][+b.dataset.i]);
+      });
+      if(G.phase==='declare'){
+        document.getElementById('yes').onclick=()=>{declare(0);start()};
+        document.getElementById('no').onclick=start;
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+    menu();
+  </script>
+</body>
+</html>

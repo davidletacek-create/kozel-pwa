@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#234a3c" />
+  <rect x="116" y="64" width="280" height="384" rx="28" fill="#fdf8e6" stroke="#f0c94a" stroke-width="14" />
+  
+  <g transform="translate(156,118) scale(10)">
+    <path fill="#2e8b3a" stroke="#14501d" stroke-width="0.9" d="M10 1C18 6 19 13 10 17C1 13 2 6 10 1z" />
+    <path stroke="#f2d13a" stroke-width="0.9" fill="none" d="M10 4v15M10 9l-4-2M10 9l4-2M10 13l-4-2M10 13l4-2" />
+  </g>
+  
+  <rect x="150" y="348" width="212" height="66" rx="14" fill="#176b2c" />
+  <text x="256" y="394" font-family="Georgia, serif" font-size="40" font-weight="bold" fill="#fff" text-anchor="middle">KOZEL</text>
+</svg>
